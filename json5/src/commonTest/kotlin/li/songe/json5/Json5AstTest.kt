@@ -9,6 +9,20 @@ import kotlin.test.assertTrue
 
 class Json5AstTest {
     @Test
+    fun convertsIntegerLiteralsToLongWithoutRounding() {
+        fun parseLong(source: String): Long {
+            val literal = assertIs<Json5NumberLiteral>(Json5.parseToDocument(source).root)
+            return literal.value.toLong()
+        }
+
+        assertEquals(9_007_199_254_740_993L, parseLong("9007199254740993"))
+        assertEquals(-9_007_199_254_740_993L, parseLong("-0x20000000000001"))
+        assertEquals(Long.MAX_VALUE - 1, parseLong("9223372036854775806"))
+        assertEquals(-3L, parseLong("-3.5"))
+        assertEquals(1000L, parseLong("1e3"))
+    }
+
+    @Test
     fun preservesSourceTokensCommentsAndDuplicateProperties() {
         val source = "// head\n{a:0x10,a:'last',\n  // list\n  list:[true]} // tail"
         val document = Json5.parseToDocument(source)

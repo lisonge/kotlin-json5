@@ -28,7 +28,7 @@ public class Json5Number internal constructor(
     }
 
     override fun toLong(): Long {
-        return value.toDouble().toLong()
+        return value.toLongOrNull() ?: value.toDouble().toLong()
     }
 
     override fun toShort(): Short {
