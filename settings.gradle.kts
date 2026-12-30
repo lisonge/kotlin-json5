@@ -3,7 +3,6 @@ include(":json5")
 
 pluginManagement {
     repositories {
-        google()
         mavenCentral()
         gradlePluginPortal()
     }
@@ -11,9 +10,7 @@ pluginManagement {
 
 dependencyResolutionManagement {
     repositories {
-        google()
         mavenCentral()
-        gradlePluginPortal()
     }
 }
 

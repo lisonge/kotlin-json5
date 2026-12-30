@@ -1,10 +1,6 @@
-@file:OptIn(ExperimentalWasmDsl::class)
-
 import org.jetbrains.kotlin.gradle.ExperimentalWasmDsl
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 import org.jetbrains.kotlin.gradle.dsl.KotlinVersion
-import org.jetbrains.kotlin.gradle.dsl.KotlinCommonCompilerOptions
-import org.jetbrains.kotlin.gradle.dsl.KotlinJvmCompilerOptions
 
 plugins {
     alias(libs.plugins.kotlin.multiplatform)
@@ -12,29 +8,24 @@ plugins {
     alias(libs.plugins.maven.publish)
 }
 
-val versionConfigure: KotlinCommonCompilerOptions.() -> Unit = {
-    languageVersion = KotlinVersion.KOTLIN_2_0
-    apiVersion = KotlinVersion.KOTLIN_2_0
-    if (this is KotlinJvmCompilerOptions) {
-        jvmTarget = JvmTarget.JVM_11
-    }
-}
-
-tasks.withType<org.jetbrains.kotlin.gradle.tasks.KotlinCompile> {
-    compilerOptions(versionConfigure)
-}
-
 kotlin {
     explicitApi()
     applyDefaultHierarchyTemplate()
-    compilerOptions(versionConfigure)
+    compilerOptions {
+        languageVersion = KotlinVersion.KOTLIN_2_3
+        apiVersion = KotlinVersion.KOTLIN_2_3
+    }
 
     iosArm64()
     iosSimulatorArm64()
 
     js().nodejs()
 
-    jvm { compilerOptions(versionConfigure) }
+    jvm {
+        compilerOptions {
+            jvmTarget = JvmTarget.JVM_11
+        }
+    }
 
     linuxArm64()
     linuxX64()
@@ -45,14 +36,14 @@ kotlin {
     tvosSimulatorArm64()
 
     wasmJs().nodejs()
-    wasmWasi().nodejs()
+    @OptIn(ExperimentalWasmDsl::class)
+    wasmWasi().wasmtime()
 
     watchosArm64()
     watchosSimulatorArm64()
 
     sourceSets {
         commonMain {
-            compilerOptions(versionConfigure)
             dependencies {
                 api(libs.kotlinx.serialization.json)
             }
@@ -67,11 +58,11 @@ kotlin {
 }
 
 mavenPublishing {
-    if (properties.contains("signing.keyId")) {
+    if (providers.gradleProperty("signing.keyId").isPresent) {
         publishToMavenCentral()
         signAllPublications()
     }
-    coordinates("li.songe", "json5", "0.8.0")
+    coordinates("li.songe", "json5", "0.8.1")
 
     val repoUrl = "https://github.com/lisonge/kotlin-json5"
     pom {
