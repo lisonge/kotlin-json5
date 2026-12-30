@@ -11,6 +11,18 @@ class Json5NumberTest {
     }
 
     @Test
+    fun convertsSingleDigitsWithAndWithoutASign() {
+        for (digit in 0..9) {
+            for (source in listOf("$digit", "+$digit", "-$digit")) {
+                val number = parse(source)
+                val expected = if (source.startsWith('-')) -digit else digit
+                assertEquals(expected, number.toInt(), source)
+                assertEquals(expected.toLong(), number.toLong(), source)
+            }
+        }
+    }
+
+    @Test
     fun convertsIntegersAcrossTheLongRange() {
         assertEquals(0L, parse("-0").toLong())
         assertEquals(999_999_999_999_999_999L, parse("+999999999999999999").toLong())
