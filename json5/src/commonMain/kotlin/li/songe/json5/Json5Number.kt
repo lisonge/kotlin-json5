@@ -12,7 +12,7 @@ public class Json5Number internal constructor(
     }
 
     override fun toByte(): Byte {
-        return value.toDouble().toInt().toByte()
+        return toInt().toByte()
     }
 
     override fun toDouble(): Double {
@@ -20,18 +20,40 @@ public class Json5Number internal constructor(
     }
 
     override fun toFloat(): Float {
-        return value.toDouble().toFloat()
+        return toDouble().toFloat()
     }
 
     override fun toInt(): Int {
-        return value.toDouble().toInt()
+        return toLong().coerceIn(Int.MIN_VALUE.toLong(), Int.MAX_VALUE.toLong()).toInt()
     }
 
     override fun toLong(): Long {
-        return value.toLongOrNull() ?: value.toDouble().toLong()
+        val negative = value[0] == '-'
+        val start = if (negative) 1 else 0
+        val length = value.length - start
+        if (length > 19) return toDouble().toLong()
+
+        // The first 18 decimal digits always fit in a Long.
+        val end = if (length == 19) value.lastIndex else value.length
+        var result = 0L
+        for (i in start until end) {
+            val digit = value[i] - '0'
+            if (digit !in 0..9) return toDouble().toLong()
+            result = result * 10 + digit
+        }
+
+        if (length == 19) {
+            val digit = value.last() - '0'
+            if (digit !in 0..9) return toDouble().toLong()
+            if (result > (Long.MAX_VALUE - digit) / 10) {
+                return if (negative) Long.MIN_VALUE else Long.MAX_VALUE
+            }
+            result = result * 10 + digit
+        }
+        return if (negative) -result else result
     }
 
     override fun toShort(): Short {
-        return value.toDouble().toInt().toShort()
+        return toInt().toShort()
     }
 }
