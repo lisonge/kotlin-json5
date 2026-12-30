@@ -24,7 +24,22 @@ public class Json5Number internal constructor(
     }
 
     override fun toInt(): Int {
-        return toLong().coerceIn(Int.MIN_VALUE.toLong(), Int.MAX_VALUE.toLong()).toInt()
+        val negative = value[0] == '-'
+        val start = if (negative) 1 else 0
+        var result = 0
+        for (i in start until value.length) {
+            val digit = value[i] - '0'
+            if (digit !in 0..9) return toDouble().toInt()
+            if (result >= Int.MAX_VALUE / 10 && result > (Int.MAX_VALUE - digit) / 10) {
+                // A negative exponent can bring the value back into range.
+                for (j in i + 1 until value.length) {
+                    if (value[j] !in '0'..'9') return toDouble().toInt()
+                }
+                return if (negative) Int.MIN_VALUE else Int.MAX_VALUE
+            }
+            result = result * 10 + digit
+        }
+        return if (negative) -result else result
     }
 
     override fun toLong(): Long {

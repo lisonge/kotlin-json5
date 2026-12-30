@@ -21,6 +21,15 @@ class Json5NumberTest {
     }
 
     @Test
+    fun convertsNineAndTenDigitIntegers() {
+        assertEquals(999_999_999, parse("+999999999").toInt())
+        assertEquals(-1_000_000_000, parse("-1000000000").toInt())
+        assertEquals(Int.MAX_VALUE - 1, parse("2147483646").toInt())
+        assertEquals(Int.MIN_VALUE + 1, parse("-2147483647").toInt())
+        assertEquals(Int.MIN_VALUE, parse("-0x80000000").toInt())
+    }
+
+    @Test
     fun clampsOutOfRangeIntegers() {
         assertEquals(Long.MAX_VALUE, parse("9223372036854775808").toLong())
         assertEquals(Long.MIN_VALUE, parse("-9223372036854775809").toLong())
@@ -30,6 +39,9 @@ class Json5NumberTest {
         assertEquals(Int.MIN_VALUE, parse("-2147483648").toInt())
         assertEquals(Int.MAX_VALUE, parse("2147483648").toInt())
         assertEquals(Int.MIN_VALUE, parse("-2147483649").toInt())
+        assertEquals(Int.MAX_VALUE, parse("9999999999").toInt())
+        assertEquals(Int.MAX_VALUE, parse("10000000000").toInt())
+        assertEquals(Int.MIN_VALUE, parse("-10000000000").toInt())
     }
 
     @Test
@@ -45,7 +57,8 @@ class Json5NumberTest {
     @Test
     fun preservesFloatingPointConversions() {
         val sources = listOf(
-            "-3.5", "1e3", "1.25e-2", "9007199254740993.0", "9007199254740993e-1",
+            "-3.5", "1e3", "1.25e-2", "12345678.9", "-10000000000e-9",
+            "9007199254740993.0", "9007199254740993e-1",
             "12345678901234567890e-19", "NaN", "Infinity", "-Infinity",
         )
         for (source in sources) {
@@ -64,7 +77,10 @@ class Json5NumberTest {
         repeat(1_000) {
             val int = random.nextInt()
             val long = random.nextLong()
-            assertEquals(int, Json5Number(int.toString()).toInt())
+            val number = Json5Number(int.toString())
+            assertEquals(int, number.toInt())
+            assertEquals(int.toByte(), number.toByte())
+            assertEquals(int.toShort(), number.toShort())
             assertEquals(long, Json5Number(long.toString()).toLong())
         }
     }
